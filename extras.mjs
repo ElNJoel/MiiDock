@@ -1,7 +1,30 @@
 import {hex,eq} from './core.mjs';
 export const formats=[['CHARINFO','charinfo','Switch / Switch 2 · CharInfo'],['NFSD','nfsd','Switch · StoreData'],['NFCD','nfcd','Switch · CoreData'],['FEDEx','fedex','Switch 2 · QR binario'],['CFSD','cfsd','Nintendo 3DS · StoreData'],['CFCD','cfcd','Nintendo 3DS · CoreData'],['CFED','cfed','Nintendo 3DS · QR cifrado'],['FFSD','ffsd','Wii U · StoreData'],['FFCD','ffcd','Wii U · CoreData'],['FFED','ffed','Wii U · QR cifrado'],['RSD','rsd','Wii · StoreData'],['RCD','rcd','Wii · CoreData'],['NSD','nsd','Nintendo DS · StoreData'],['NCD','ncd','Nintendo DS · CoreData'],['MNMS','mnms','Mii Studio'],['EMNMS','emnms','Mii Studio · imagen codificada'],['FSDEX','fsdex','Ver3 + extensión moderna']];
-let enginePromise;
-export function engine(){return enginePromise??=import('./vendor/miijs.browser.esm.js').then(m=>{const api=m.default?.Mii?m.default:m;if(!api.Mii||!api.MiiFormats)throw Error('MiiJS incompatible');return api}).catch(e=>{enginePromise=null;throw Error('MiiJS no instalado. Publica con GitHub Actions o consulta README.')})}
+// Prefer the bundled copy; static hosting can load the pinned browser build.
+export const engineSources=Object.freeze([
+  './vendor/miijs.browser.esm.js',
+  'https://cdn.jsdelivr.net/npm/miijs@3.1.0/dist/miijs.browser.esm.js',
+  'https://unpkg.com/miijs@3.1.0/dist/miijs.browser.esm.js'
+]);
+export function createEngineLoader(load=path=>import(path)){
+  let pending;
+  return function engine(){
+    if(!pending)pending=(async()=>{
+      const failures=[];
+      for(const path of engineSources){
+        try{
+          const m=await load(path);
+          const api=m.default?.Mii?{...m,...m.default}:m;
+          if(typeof api.Mii?.create!=='function'||!api.MiiFormats||typeof api.extractMiiFromAmiibo!=='function')throw Error('MiiJS incompatible');
+          return api;
+        }catch(e){failures.push(e);}
+      }
+      throw new Error('No se pudo cargar MiiJS. Comprueba tu conexión e inténtalo de nuevo.',{cause:new AggregateError(failures)});
+    })().catch(e=>{pending=null;throw e});
+    return pending;
+  };
+}
+export const engine=createEngineLoader();
 export function enumValue(obj,key){let k=Object.keys(obj||{}).find(x=>x.toUpperCase()===key.toUpperCase());return k===undefined?undefined:obj[k]}
 export async function convert(api,b,key){let format=enumValue(api.MiiFormats,key);if(format===undefined)throw Error('Formato no disponible en esta versión de MiiJS');let m=await api.Mii.create(b.slice());let out=await m.encode(format);if(!out||!out.length)throw Error('Conversión vacía');return new Uint8Array(out)}
 export async function miiQR(api,b,consoleName){let m=await api.Mii.create(b.slice()),target=enumValue(api.ConsoleFormats,consoleName);if(target===undefined)throw Error('Consola no disponible');let out=await m.toQR(target,{noRenderMii:true,size:512});let bytes=new Uint8Array(out);if(hex(bytes.slice(0,8))!=='89504e470d0a1a0a')throw Error('MiiJS no devolvió un PNG');return bytes}

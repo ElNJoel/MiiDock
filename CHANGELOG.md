@@ -1,4 +1,13 @@
 # Changelog / Historial de versiones
+## 0.9.1
+
+- Load pinned MiiJS browser build automatically if the local copy is missing. / Carga automática de MiiJS si falta la copia local.
+
+## 0.9
+
+- Flat, Switch-inspired layout and shorter interface copy. / Interfaz plana inspirada en Switch y textos más breves.
+- Concise bilingual README. / README bilingüe simplificado.
+
 
 ## 0.8 · Bilingual / Bilingüe
 - English and Spanish UI, automatic browser-language selection, persistent language selector, no reload. / Interfaz EN/ES, detección automática, selector persistente sin recarga.
