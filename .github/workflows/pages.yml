@@ -1,0 +1,45 @@
+name: Deploy MiiDock
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/*.test.mjs
+      - name: Prepare static website
+        run: |
+          mkdir -p site/vendor
+          cp index.html style.css app.mjs i18n.mjs core.mjs studio.mjs extras.mjs archive.mjs AMIITOOL_NOTICE.txt README.md README.es.md CREDITS.md CREDITS.es.md CHANGELOG.md .nojekyll site/
+          cp -R assets site/
+          # Install the reviewed version as a browser bundle, not a Node server.
+          npm pack miijs@3.1.0 --ignore-scripts --pack-destination "$RUNNER_TEMP"
+          mkdir -p "$RUNNER_TEMP/miijs"
+          tar -xzf "$RUNNER_TEMP/miijs-3.1.0.tgz" -C "$RUNNER_TEMP/miijs"
+          cp -R "$RUNNER_TEMP/miijs/package/dist/." site/vendor/
+          test -s site/vendor/miijs.browser.esm.js
+          cp "$RUNNER_TEMP/miijs/package/package.json" site/vendor/
+          for f in README.md LICENSE LICENSE.md THIRD_PARTY_NOTICES.md; do
+            if test -f "$RUNNER_TEMP/miijs/package/$f"; then cp "$RUNNER_TEMP/miijs/package/$f" site/vendor/; fi
+          done
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
+        id: deployment
