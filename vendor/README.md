@@ -1,0 +1,3 @@
+# Motor opcional MiiJS
+
+La acción de GitHub instala el paquete publicado `miijs@3.1.0` y copia su distribución de navegador aquí. Si alojas sin Actions, descarga la distribución de navegador de https://github.com/Stewared/MiiJS/releases y descomprímela aquí de modo que exista `vendor/miijs.browser.esm.js`. Conserva los archivos auxiliares y avisos de licencia. El paquete no se incluye en este ZIP porque no se pudo descargar desde el entorno de desarrollo. No usar una versión no revisada de una CDN de terceros. El paquete declara licencia ISC; los datos criptográficos que contiene no necesariamente tienen esa licencia. Revisa sus avisos antes de distribuirlo. Para operar sin el motor opcional, importa tus propias claves y usa las exportaciones nativas.

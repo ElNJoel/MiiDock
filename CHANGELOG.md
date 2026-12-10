@@ -1,0 +1,26 @@
+# Changelog / Historial de versiones
+
+## 0.8 · Bilingual / Bilingüe
+- English and Spanish UI, automatic browser-language selection, persistent language selector, no reload. / Interfaz EN/ES, detección automática, selector persistente sin recarga.
+- Translated UI messages, export names, appearance fields and app-owned errors. / Traducción de mensajes, opciones de exportación, campos y errores propios.
+- English default README and Spanish companion, bilingual credits, updated Pages workflow. / README principal en inglés, versión española, créditos y flujo Pages actualizado.
+
+
+- 17 automated tests passed; Chromium navigation blocked by environment policy. / 17 pruebas automatizadas correctas; navegación en Chromium bloqueada por el entorno.
+
+## 0.7 · MiiDock
+- Identidad propia, icono SVG original y diseño responsive inspirado en Nintendo Switch.
+- Tema claro/oscuro persistente, navegación y acceso directo a importación, Mii y exportación.
+- Créditos destacados en README y aplicación; archivo de atribuciones independiente.
+- Biblioteca con búsqueda y ordenación sin cambiar el formato de respaldo previo.
+- Selección múltiple y ZIP local de archivos disponibles, con CRC32 y sin dependencias nuevas.
+- Corrección de la actualización de catálogo durante la carga de claves y vista previa al exportar.
+- GitHub Actions actualizado para publicar recursos y documentación.
+- 13 pruebas automatizadas; hardware WebHID, render remoto y MiiJS real siguen pendientes de verificación.
+
+## 0.6 · Mii & amiibo Studio
+- Adaptador opcional MiiJS, QR, formatos entre consolas y biblioteca local.
+- Validación de la extensión moderna y exportaciones individuales.
+
+## 0.5 · Web Edition
+- Primera web estática con WebHID, Web Crypto y visualización remota.
