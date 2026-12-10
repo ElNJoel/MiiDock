@@ -28,16 +28,36 @@ jobs:
           cp index.html style.css app.mjs i18n.mjs core.mjs studio.mjs extras.mjs archive.mjs AMIITOOL_NOTICE.txt README.md README.es.md CREDITS.md CREDITS.es.md CHANGELOG.md site/
           touch site/.nojekyll
           cp -R assets site/
-          # Install the reviewed version as a browser bundle, not a Node server.
-          npm pack miijs@3.1.0 --ignore-scripts --pack-destination "$RUNNER_TEMP"
-          mkdir -p "$RUNNER_TEMP/miijs"
-          tar -xzf "$RUNNER_TEMP/miijs-3.1.0.tgz" -C "$RUNNER_TEMP/miijs"
-          cp -R "$RUNNER_TEMP/miijs/package/dist/." site/vendor/
+          # 3.1.0 does not reliably expose the modern Switch 2 formats.
+          # Prefer the published 3.1.1 package, otherwise build the upstream source.
+          upstream="$RUNNER_TEMP/miijs"
+          if npm pack miijs@3.1.1 --ignore-scripts --pack-destination "$RUNNER_TEMP"; then
+            mkdir -p "$upstream"
+            tar -xzf "$RUNNER_TEMP/miijs-3.1.1.tgz" -C "$upstream"
+            src="$upstream/package"
+            printf '%s\n' 'npm miijs@3.1.1' > site/vendor/SOURCE.txt
+          else
+            git clone --depth 1 https://github.com/Stewared/MiiJS.git "$upstream"
+            src="$upstream"
+            git -C "$src" rev-parse HEAD > site/vendor/SOURCE.txt
+            (cd "$src" && npm install --no-audit --no-fund && npm run build)
+          fi
+          cp -R "$src/dist/." site/vendor/
           test -s site/vendor/miijs.browser.esm.js
-          cp "$RUNNER_TEMP/miijs/package/package.json" site/vendor/
+          cp "$src/package.json" site/vendor/
           for f in README.md LICENSE LICENSE.md THIRD_PARTY_NOTICES.md; do
-            if test -f "$RUNNER_TEMP/miijs/package/$f"; then cp "$RUNNER_TEMP/miijs/package/$f" site/vendor/; fi
+            if test -f "$src/$f"; then cp "$src/$f" site/vendor/; fi
           done
+      - name: Verify Switch 2 exports in Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/miidock-browser" --no-audit --no-fund playwright@1.56.1
+          "$RUNNER_TEMP/miidock-browser/node_modules/.bin/playwright" install --with-deps chromium
+          cp tests/browser-smoke.mjs "$RUNNER_TEMP/miidock-browser/"
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory site > "$RUNNER_TEMP/miidock-http.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          for i in {1..30}; do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
+          node "$RUNNER_TEMP/miidock-browser/browser-smoke.mjs"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
