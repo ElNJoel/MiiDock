@@ -1,4 +1,8 @@
 # Changelog / Historial de versiones
+## 0.9.4
+- Native FSDEX export, including legacy palette conversion and CRC16; independent of MiiJS. / Exportación FSDEX nativa con conversión de colores y CRC16.
+- Versioned application modules to reduce stale browser caching. / Módulos versionados para evitar caché antigua.
+
 ## 0.9.3
 - Switch 2 FEDEX / FSDEX support targets MiiJS 3.1.1 or its upstream source.
 - Validate 144-byte FEDEX and 104-byte FSDEX exports; verify Switch 2 QR bytes by scanning the generated image.

@@ -1,6 +1,6 @@
 import {preferredLanguage,translate,bindStatic} from "./i18n.mjs";
 import {makeZip,filterLibrary} from './archive.mjs';
-import {identify,decrypt,getMii,miiInfo,hex,name,JoyReader} from './core.mjs';import {renderURL,fieldNames} from './studio.mjs';import {engine,formats,convert,miiQR,validMii,safeName,serializeLibrary,parseLibrary,mergeLibrary,fromHex,enumValue} from './extras.mjs';
+import {identify,decrypt,getMii,miiInfo,hex,name,JoyReader} from './core.mjs';import {renderURL,fieldNames} from './studio.mjs';import {engine,formats,convert,miiQR,validMii,safeName,serializeLibrary,parseLibrary,mergeLibrary,fromHex,enumValue} from './extras.mjs?v=0.9.4';
 const $=id=>document.getElementById(id);
 let storedLanguage;try{storedLanguage=localStorage.getItem('miidock.language')}catch{}
 let language=preferredLanguage(storedLanguage,navigator.languages||[navigator.language]);
@@ -59,13 +59,13 @@ function putLibrary(next){localStorage.setItem(libraryKey,serializeLibrary(next)
 function paintLibrary(){let l=$('libraryList');l.replaceChildren();let visible=filterLibrary(library,$('librarySearch').value,$('librarySort').value);ui('libraryCount',visible.length+' de '+library.length+' Miis');if(!visible.length){l.textContent=t(library.length?'No hay resultados.':'Aún no tienes Miis guardados.');return}for(const r of visible){let box=document.createElement('div');box.className='library-card';let title=document.createElement('strong');title.textContent=r.label;let d=document.createElement('small');d.textContent=(r.hex.length/2)+' B · '+r.date.slice(0,10);let a=document.createElement('button');a.textContent=t('Abrir');a.onclick=()=>loadMii(fromHex(r.hex)).catch(err);let b=document.createElement('button');b.textContent=t('Descargar');b.onclick=()=>save(fromHex(r.hex),safeName(r.label)+({184:'.ffcd',192:'.ffsd',208:'.fsdex'}[r.hex.length]||'.bin'));let c=document.createElement('button');c.textContent=t('Eliminar');c.onclick=()=>{if(confirm(t('¿Eliminar este Mii de la biblioteca?')))try{putLibrary(library.filter(x=>x.hex!==r.hex))}catch(e){err(e)}};box.append(title,d,a,b,c);l.append(box)}}paintLibrary();$('librarySearch').oninput=paintLibrary;$('librarySort').onchange=paintLibrary;
 $('storeMii').onclick=()=>{if(!mii)return;try{putLibrary(mergeLibrary(library,[{label:miiInfo(mii).name||t('Sin nombre'),hex:hex(mii),date:new Date().toISOString(),source:id||''}]));log('Mii guardado localmente.');selectTab('library')}catch(e){err(e)}};
 $('libraryExport').onclick=()=>save(serializeLibrary(library),'mis-miis.json','application/json');$('libraryImport').onclick=()=>$('libraryFile').click();$('libraryFile').onchange=async e=>{try{let f=e.target.files[0];if(!f)return;if(f.size>512000)throw Error('Copia demasiado grande');putLibrary(mergeLibrary(library,parseLibrary(await f.text())));log('Biblioteca importada.')}catch(e){err(e)}finally{e.target.value=''}};
-async function withMii(action){
+async function withMii(action,{needsEngine=true}={}){
  if(!mii||exportBusy)return;let b=mii.slice(),v=version;
  const active=()=>v===version&&!!mii;
  exportBusy=true;clearDownloads();refresh();log('Preparando exportación…');
  let timer;
  try{
-  const api=await Promise.race([engine(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('MiiJS no respondió. Inténtalo de nuevo.')),20000)})]);
+  const api=needsEngine?await Promise.race([engine(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('MiiJS no respondió. Inténtalo de nuevo.')),20000)})]):null;
   if(active())await action(api,b,active);
  }catch(e){if(active())err(e)}finally{clearTimeout(timer);exportBusy=false;refresh()}
 }
@@ -74,8 +74,8 @@ for(let [key,ext,label] of formats){let o=document.createElement('option');o.val
 function outName(b){return safeName($('exportName').value||miiInfo(b).name)}
 $('convertMii').onclick=()=>{
  if(!mii||exportBusy)return;const f=formats.find(x=>x[0]===$('targetFormat').value),filename=outName(mii)+'.'+f[1];
- if(!confirm(t('La conversión puede perder datos o rasgos modernos. ¿Continuar?'))){log('Exportación cancelada.');return}
- return withMii(async(api,b,active)=>{const out=await convert(api,b,f[0]);if(active())save(out,filename)});
+ if(f[0]!=='FSDEX'&&!confirm(t('La conversión puede perder datos o rasgos modernos. ¿Continuar?'))){log('Exportación cancelada.');return}
+ return withMii(async(api,b,active)=>{const out=await convert(api,b,f[0]);if(active())save(out,filename)},{needsEngine:f[0]!=='FSDEX'});
 };
 $('jsonMii').onclick=()=>withMii(async(api,b,active)=>{let m=await api.Mii.create(b);if(active())save(JSON.stringify(m.toJSON(),null,2),outName(b)+'.json','application/json')});
 $('instructions').onclick=()=>withMii(async(api,b,active)=>{let m=await api.Mii.create(b);let c=enumValue(api.ConsoleFormats,'SWITCH');if(c===undefined)throw Error('Switch no disponible en MiiJS');let result=await m.toInstructions(c);if(active())save(JSON.stringify(result,null,2),outName(b)+'-instrucciones.json','application/json')});
