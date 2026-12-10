@@ -6,7 +6,7 @@ const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8');
 test('all direct UI references remain present after layout changes',()=>{
  const html=read('index.html'), app=read('app.mjs');const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
  assert.equal(new Set(ids).size,ids.length);
- for(const m of app.matchAll(/\$\('([^']+)'\)/g))assert.ok(ids.includes(m[1]),m[1]);
+ for(const m of app.matchAll(/(?:\$|ui|literal)\('([^']+)'/g))assert.ok(ids.includes(m[1]),m[1]);
  for(const name of ['read','mii','export','library','settings','about'])assert.ok(html.includes(`data-tab="${name}"`));
 });
 test('concise navigation, translations and attribution',()=>{

@@ -1,4 +1,9 @@
 # Changelog / Historial de versiones
+## 0.9.2
+- Fixed export actions referencing a removed UI element. / Corregida la referencia a un elemento eliminado.
+- Persistent download links and export status. / Enlaces de descarga y estado de exportación.
+- Deployment creates `.nojekyll`. / El despliegue crea `.nojekyll`.
+
 ## 0.9.1
 
 - Load pinned MiiJS browser build automatically if the local copy is missing. / Carga automática de MiiJS si falta la copia local.

@@ -1,5 +1,12 @@
 // UI strings are keyed by their original Spanish wording. Never translate user files or binary data.
 export const messages = {
+  "Descarga manual": "Manual download",
+  "Archivo listo para descargar.": "File ready to download.",
+  "Preparando exportación…": "Preparing export…",
+  "MiiJS no respondió. Inténtalo de nuevo.": "MiiJS did not respond. Try again.",
+  "Exportación cancelada.": "Export cancelled.",
+  "Archivo vacío": "Empty file",
+
   "MiiJS no disponible.": "MiiJS unavailable.",
   "amiibo": "amiibo",
   "Mii": "Mii",
