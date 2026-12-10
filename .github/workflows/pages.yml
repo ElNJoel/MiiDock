@@ -25,7 +25,8 @@ jobs:
       - name: Prepare static website
         run: |
           mkdir -p site/vendor
-          cp index.html style.css app.mjs i18n.mjs core.mjs studio.mjs extras.mjs archive.mjs AMIITOOL_NOTICE.txt README.md README.es.md CREDITS.md CREDITS.es.md CHANGELOG.md .nojekyll site/
+          cp index.html style.css app.mjs i18n.mjs core.mjs studio.mjs extras.mjs archive.mjs AMIITOOL_NOTICE.txt README.md README.es.md CREDITS.md CREDITS.es.md CHANGELOG.md site/
+          touch site/.nojekyll
           cp -R assets site/
           # Install the reviewed version as a browser bundle, not a Node server.
           npm pack miijs@3.1.0 --ignore-scripts --pack-destination "$RUNNER_TEMP"
