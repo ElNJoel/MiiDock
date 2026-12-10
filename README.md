@@ -26,14 +26,6 @@ MiiDock is an independent browser interface focused on Joy-Con, WebHID and local
 - Store up to 250 Miis in a private local library, search, sort, open, download, delete and import/export JSON backups. The library retains the existing storage schema; no accounts or cross-device sync.
 - Optional MiiJS formats: CharInfo, NFSD, NFCD, FEDEX, CFSD, CFCD, CFED, FFSD, FFCD, FFED, RSD, RCD, NSD, NCD, MNMS, EMNMS and FSDEX; QR PNG for 3DS, Wii U or Switch 2 as supported by the installed engine; JSON and Switch instructions. Older formats and normalization may lose console-specific or modern features. Keep originals.
 
-## Deploy to GitHub Pages
-
-1. Create a public repository named `miidock`.
-2. Extract the release ZIP and upload **all files and directories**, including `.github/workflows/pages.yml`, `.nojekyll` and `tests/`, to the root of `main`.
-3. Go to Settings → Pages → Build and deployment → Source → **GitHub Actions**. Open Actions → **Deploy MiiDock** → Run workflow. It runs the tests and prepares the static website with the pinned `miijs@3.1.0` browser distribution.
-4. Open `https://YOUR-USERNAME.github.io/miidock/` after deployment.
-
-For a deployment without MiiJS, choose Deploy from a branch → main → / (root). Native reading, own-key decryption, native exports and local library do not require MiiJS. See [vendor/README.md](vendor/README.md) for manual installation. The optional distribution may contain cryptographic material published by its authors; a software license does not necessarily cover redistribution of that material. Review its notices before deployment or omit MiiJS and use your local keys. No personal dumps, real key files or Nintendo fonts are included in this release.
 
 ## Use
 
