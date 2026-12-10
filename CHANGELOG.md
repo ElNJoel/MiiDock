@@ -1,4 +1,9 @@
 # Changelog / Historial de versiones
+## 0.9.3
+- Switch 2 FEDEX / FSDEX support targets MiiJS 3.1.1 or its upstream source.
+- Validate 144-byte FEDEX and 104-byte FSDEX exports; verify Switch 2 QR bytes by scanning the generated image.
+- Check the real browser bundle before publishing.
+
 ## 0.9.2
 - Fixed export actions referencing a removed UI element. / Corregida la referencia a un elemento eliminado.
 - Persistent download links and export status. / Enlaces de descarga y estado de exportación.

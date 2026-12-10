@@ -11,7 +11,6 @@ Lector de amiibo y gestor de Miis para el navegador, inspirado en la interfaz de
 
 WebHID requiere un navegador de escritorio compatible y un contexto seguro. El descifrado nativo requiere un archivo de claves de 160 bytes; MiiJS ofrece una alternativa de extracción. El renderizado utiliza Nintendo Mii Studio de forma remota; la colección permanece en el navegador. Los formatos antiguos pueden perder rasgos.
 
-Si falta la copia local de MiiJS, la aplicación carga la versión de navegador 3.1.0 desde jsDelivr o UNPKG. Esto ejecuta código de terceros en la página; la aplicación no sube archivos BIN ni claves a esas CDN.
 
 ## Créditos
 

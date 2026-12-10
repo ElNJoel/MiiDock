@@ -3,6 +3,8 @@ export const formats=[['CHARINFO','charinfo','Switch / Switch 2 · CharInfo'],['
 // Prefer the bundled copy; static hosting can load the pinned browser build.
 export const engineSources=Object.freeze([
   './vendor/miijs.browser.esm.js',
+  'https://cdn.jsdelivr.net/npm/miijs@3.1.1/dist/miijs.browser.esm.js',
+  'https://unpkg.com/miijs@3.1.1/dist/miijs.browser.esm.js',
   'https://cdn.jsdelivr.net/npm/miijs@3.1.0/dist/miijs.browser.esm.js',
   'https://unpkg.com/miijs@3.1.0/dist/miijs.browser.esm.js'
 ]);
@@ -26,8 +28,33 @@ export function createEngineLoader(load=path=>import(path)){
 }
 export const engine=createEngineLoader();
 export function enumValue(obj,key){let k=Object.keys(obj||{}).find(x=>x.toUpperCase()===key.toUpperCase());return k===undefined?undefined:obj[k]}
-export async function convert(api,b,key){let format=enumValue(api.MiiFormats,key);if(format===undefined)throw Error('Formato no disponible en esta versión de MiiJS');let m=await api.Mii.create(b.slice());let out=await m.encode(format);if(!out||!out.length)throw Error('Conversión vacía');return new Uint8Array(out)}
-export async function miiQR(api,b,consoleName){let m=await api.Mii.create(b.slice()),target=enumValue(api.ConsoleFormats,consoleName);if(target===undefined)throw Error('Consola no disponible');let out=await m.toQR(target,{noRenderMii:true,size:512});let bytes=new Uint8Array(out);if(hex(bytes.slice(0,8))!=='89504e470d0a1a0a')throw Error('MiiJS no devolvió un PNG');return bytes}
+// Switch 2 QR payloads are FEDEX (144 bytes), not legacy FFED.
+export async function convert(api,b,key){
+ const k=key.toUpperCase(),format=enumValue(api.MiiFormats,k);
+ if(k==='FSDEX'&&b.length===104&&validMii(b))return b.slice();
+ if(format===undefined)throw Error(k==='FEDEX'||k==='FSDEX'?'MiiJS no admite Switch 2. Actualiza el motor.':'Formato no disponible en esta versión de MiiJS');
+ const m=await api.Mii.create(b.slice()),out=await m.encode(format);
+ if(!out||!out.length)throw Error('Conversión vacía');
+ const bytes=new Uint8Array(out),size={FEDEX:144,FSDEX:104}[k];
+ if(size&&bytes.length!==size)throw Error('Tamaño de exportación Switch 2 incorrecto');
+ return bytes;
+}
+export async function miiQR(api,b,consoleName){
+ let out,payload;
+ if(consoleName.toUpperCase()==='SWITCH2'){
+  payload=await convert(api,b,'FEDEX');
+  if(typeof api.makeQR!=='function'||typeof api.scanQR!=='function')throw Error('MiiJS no admite Switch 2. Actualiza el motor.');
+  out=await api.makeQR(payload.slice(),{noRenderMii:true,size:512,margin:32});
+ }else{
+  const m=await api.Mii.create(b.slice()),target=enumValue(api.ConsoleFormats,consoleName);
+  if(target===undefined)throw Error('Consola no disponible');
+  out=await m.toQR(target,{noRenderMii:true,size:512});
+ }
+ const bytes=new Uint8Array(out);
+ if(hex(bytes.slice(0,8))!=='89504e470d0a1a0a')throw Error('MiiJS no devolvió un PNG');
+ if(payload){const scanned=await api.scanQR(bytes);if(!scanned||!eq(new Uint8Array(scanned),payload))throw Error('El QR no contiene los datos Switch 2 correctos');}
+ return bytes;
+}
 export function validMii(b){return b instanceof Uint8Array&&[92,96,104].includes(b.length)&&b[0]===3}
 export function safeName(s){return (s||'Mii').replace(/[<>:"/\\|?*\u0000-\u001f]/g,'_').trim().slice(0,60)||'Mii'}
 export function serializeLibrary(records){return JSON.stringify({schema:'mii-studio-library-1',records},null,2)}

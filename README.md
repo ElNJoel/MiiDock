@@ -11,7 +11,6 @@ A browser-based amiibo reader and Mii manager, inspired by the Nintendo Switch i
 
 WebHID requires a compatible desktop browser and a secure context. Native decryption requires a 160-byte key file; MiiJS provides an alternative extraction method. Rendering uses Nintendo Mii Studio remotely; the collection stays in the browser. Older formats may lose features.
 
-If the local MiiJS bundle is absent, the app loads the pinned browser build (3.1.0) from jsDelivr or UNPKG. This runs third-party code in the page; the app does not upload BIN files or keys to those CDNs.
 
 ## Credits
 

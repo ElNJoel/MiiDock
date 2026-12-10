@@ -1,1 +1,1 @@
-Optional local MiiJS 3.1.0 browser bundle. Copy the upstream dist directory contents here, including miijs.browser.esm.js and accompanying notices. If missing, MiiDock loads the pinned browser build from jsDelivr or UNPKG. See https://github.com/Stewared/MiiJS.
+MiiJS browser bundle by Stewared and contributors. Switch 2 support requires FEDEX and FSDEX. The workflow builds or retrieves the upstream browser bundle and records its source revision. See https://github.com/Stewared/MiiJS.
